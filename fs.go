@@ -131,8 +131,9 @@ func (f *FS) Stat(ctx context.Context, key string) (ObjectInfo, error) {
 	return fsInfo(key, fi), nil
 }
 
-// Delete removes only regular files: an empty directory left behind by an
-// earlier Delete is not an object, so it is treated as missing.
+// Delete removes any non-directory entry. A symlink is removed, not its target.
+// A directory, such as an empty one left behind by an earlier Delete, is not an
+// object, so it is treated as missing and left in place.
 func (f *FS) Delete(ctx context.Context, key string) error {
 	if err := checkFS(ctx, key); err != nil {
 		return err
